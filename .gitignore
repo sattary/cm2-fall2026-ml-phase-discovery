@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv
+
+# LaTeX build artifacts
+latex.out/
+latex.out*/
+*.aux
+*.fls
+*.log
+*.out
+.latexrun.db*

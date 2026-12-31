@@ -1,0 +1,45 @@
+{
+  "arm": "qgt_tune",
+  "best_eta": 0.2,
+  "boot_every": 40,
+  "budget": 30000,
+  "etas": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "results": [
+    {
+      "a16_b16_rms": 0.18647827668580733,
+      "c_max": 60,
+      "c_min": -52,
+      "distinct_sectors": 91,
+      "eta": 0.05,
+      "evals_per_sec": 499.47856921300087,
+      "n_bootstraps": 11,
+      "wall_sec": 60.06263701617718
+    },
+    {
+      "a16_b16_rms": 0.1860044728474376,
+      "c_max": 58,
+      "c_min": -56,
+      "distinct_sectors": 91,
+      "eta": 0.1,
+      "evals_per_sec": 177.29970392489815,
+      "n_bootstraps": 11,
+      "wall_sec": 169.20502028986812
+    },
+    {
+      "a16_b16_rms": 0.1770427301717435,
+      "c_max": 50,
+      "c_min": -51,
+      "distinct_sectors": 93,
+      "eta": 0.2,
+      "evals_per_sec": 171.1325395077272,
+      "n_bootstraps": 11,
+      "wall_sec": 175.30272200889885
+    }
+  ],
+  "seed": 999,
+  "trail_s": 0.083
+}

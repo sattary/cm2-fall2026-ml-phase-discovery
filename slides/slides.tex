@@ -1,0 +1,694 @@
+% !TeX program = lualatex
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage{mlmodern}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[many]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usepackage{array}
+\usepackage{hyperref}
+
+\definecolor{CourseTeal}{HTML}{176B69}
+\definecolor{CourseTealDark}{HTML}{0E4A48}
+\definecolor{CoursePale}{HTML}{F2F8F7}
+\definecolor{CourseGold}{HTML}{C18B2D}
+\definecolor{CourseGoldPale}{HTML}{FDF8EE}
+\definecolor{CourseGray}{HTML}{5E6B69}
+\definecolor{CourseInk}{HTML}{222E2D}
+\definecolor{LinkBlue}{HTML}{1557B0}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=CourseTeal,
+  citecolor=CourseTeal,
+  urlcolor=LinkBlue,
+  pdftitle={From Phase Classification to Autonomous Phase Discovery},
+  pdfauthor={Reza Sattary}
+}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
+
+\graphicspath{{figures/}{../paper/figures/}}
+
+\beamertemplatenavigationsymbolsempty
+\setbeamertemplate{background canvas}{\color{white}}
+\setbeamercolor{normal text}{fg=CourseInk}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.85em}%
+  \begin{beamercolorbox}[wd=\textwidth]{frametitle}%
+    {\color{CourseTealDark}\large\bfseries\insertframetitle\par}%
+  \end{beamercolorbox}%
+  \vspace{0.14em}%
+  {\color{CourseTeal!40}\rule{\textwidth}{0.8pt}}%
+  \vspace{0.55em}%
+}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=0.33\paperwidth,ht=2.4ex,dp=1.1ex,left,leftskip=0.6cm]{footline}%
+      {\tiny\color{CourseGray}Reza Sattary \textbar\ IASBS CM2 Seminar}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.44\paperwidth,ht=2.4ex,dp=1.1ex,center]{footline}%
+      {\tiny\color{CourseGray}\href{https://github.com/sattary/cm2-fall2026-ml-phase-discovery}{github.com/sattary/cm2-fall2026-ml-phase-discovery}}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.23\paperwidth,ht=2.4ex,dp=1.1ex,right,rightskip=0.6cm]{footline}%
+      {\tiny\color{CourseGray}\insertframenumber\ / \inserttotalframenumber}%
+    \end{beamercolorbox}%
+  }\vskip0pt%
+}
+\linespread{1.10}
+
+\newtcolorbox{tealbox}{
+  enhanced,
+  colback=CoursePale,
+  colframe=CourseTeal!75,
+  boxrule=0.6pt,
+  arc=1.6mm,
+  left=3mm, right=3mm, top=1.8mm, bottom=1.8mm,
+  before skip=2.5mm, after skip=1.5mm
+}
+\newtcolorbox{goldbox}{
+  enhanced,
+  colback=CourseGoldPale,
+  colframe=CourseGold!80,
+  boxrule=0.6pt,
+  arc=1.6mm,
+  left=3mm, right=3mm, top=1.8mm, bottom=1.8mm,
+  before skip=2.5mm, after skip=1.5mm
+}
+
+\newcommand{\citesmall}[1]{{\tiny\color{CourseGray}#1\par}}
+\newcommand{\Chern}{C}
+
+\begin{document}
+
+% 1. Title
+\begin{frame}[plain]
+  \vspace*{0.7cm}
+  {\footnotesize\bfseries\color{CourseTeal}ADVANCED CONDENSED MATTER PHYSICS 2 \textbar\ IASBS ZANJAN \textbar\ FALL 2026\par}
+  \vspace{3mm}
+  {\color{CourseTeal}\rule{\textwidth}{1pt}\par}
+  \vspace{7mm}
+  {\LARGE\bfseries\color{CourseTealDark}From Phase Classification to Autonomous Phase Discovery\par}
+  \vspace{3mm}
+  {\large\color{CourseInk}Quantum Geometry, Brillouin-Zone Sampling, and Differentiable Search\par}
+  \vspace{8mm}
+  {\normalsize\bfseries\color{CourseInk}Reza Sattary\par}
+  \vspace{1.5mm}
+  {\small\color{CourseGray}Instructor: Prof.\ Saeed Abedinpour\par}
+  {\small\color{CourseGray}Department of Physics, IASBS, Zanjan, Fall 2026\par}
+  \vspace{8mm}
+  {\small\color{CourseGray}\href{https://github.com/sattary/cm2-fall2026-ml-phase-discovery}{github.com/sattary/cm2-fall2026-ml-phase-discovery}\par}
+\end{frame}
+
+% 2. Motivation, problem statement, and talk overview
+\begin{frame}{Motivation, problem statement, and talk overview}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm]
+        {\small\bfseries\color{CourseTealDark}Motivation and Problem\par}
+        \vspace{1mm}
+        {\footnotesize\linespread{0.95}
+        \begin{itemize}
+          \setlength{\itemsep}{4pt}
+          \setlength{\topsep}{1pt}
+          \setlength{\partopsep}{0pt}
+          \setlength{\parsep}{0pt}
+          \item \textbf{Grid wall:} Scanning $D$ couplings on an $M$-point mesh requires $M^D$ ground states, impossible at $D=50$.
+          \item \textbf{Label blind spot:} Supervised classifiers score $0\%$ on unseen topological phases; linear embeddings miss winding numbers.
+          \item \textbf{Core question:} Can differentiable search discover quantum phases from one trivial start, and what physics governs it?
+        \end{itemize}\par}
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CourseGoldPale, colframe=CourseGold!80, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm]
+        {\small\bfseries\color{CourseTealDark}Talk Overview\par}
+        \vspace{1mm}
+        {\footnotesize\linespread{0.95}
+        \begin{itemize}
+          \setlength{\itemsep}{4pt}
+          \setlength{\topsep}{1pt}
+          \setlength{\partopsep}{0pt}
+          \setlength{\parsep}{0pt}
+          \item \textbf{1.\ Four ML generations:} Controlled benchmark on a 1D Ising chain and a 2D Chern insulator.
+          \item \textbf{2.\ Geometric bridge:} Exact bound linking search gradients to the quantum metric, symmetry, and 2D Dirac crossings.
+          \item \textbf{3.\ Exact Chern counting:} Zero-grid root counting compared against fine lattice discretization.
+          \item \textbf{4.\ High-$D$ results ($D=50$):} Causal test of mesh aliasing ($185$ vs.\ $132$ sectors) and basis-invariant inputs ($109$).
+        \end{itemize}\par}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 3. Anchor papers
+\begin{frame}{Two anchor papers bridged to our Lecture 3 quantum geometry}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=1.6mm,
+        left=2mm, right=2mm, top=1.2mm, bottom=1.2mm, before skip=0pt, after skip=0pt]
+        \raggedright
+        {\footnotesize\bfseries\color{CourseTealDark}Review Anchor: Dawid et al.\ (CUP 2025)\par}
+        \vspace{1mm}
+        {\centering\fcolorbox{CourseTeal!35}{white}{\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{paper_dawid2025.png}}\par}\vspace{1.2mm}
+        {\scriptsize\linespread{1.05}\color{CourseInk}Systematic review of Generations 1--3 phase learning (Ch.\ 2) and Neural Quantum States / Stochastic Reconfiguration (Ch.\ 5).\par}
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CourseGoldPale, colframe=CourseGold!80, boxrule=0.6pt, arc=1.6mm,
+        left=2mm, right=2mm, top=1.2mm, bottom=1.2mm, before skip=0pt, after skip=0pt]
+        \raggedright
+        {\footnotesize\bfseries\color{CourseTealDark}Discovery Anchor: Zhou et al.\ (2026)\par}
+        \vspace{1mm}
+        {\centering\fcolorbox{CourseGold!50}{white}{\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{paper_zhou2026.png}}\par}\vspace{1.2mm}
+        {\scriptsize\linespread{1.05}\color{CourseInk}Generation 4 autonomous differentiable search on 1D chains and 50-parameter Chern models without grids or labels.\par}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+  \vspace{0.7mm}
+  \begin{tcolorbox}[colback=white, colframe=CourseTeal!60, boxrule=0.5pt, arc=1.4mm,
+    left=2.5mm, right=2.5mm, top=0.9mm, bottom=0.9mm, before skip=0pt, after skip=0pt]
+    \centering\scriptsize\textbf{\color{CourseTealDark}Course bridge (Lecture 3, Prof.\ Abedinpour):}\; Quantum geometric tensor (Sec.\ 5.2), Epstein identity (Sec.\ 3.3, Eq.\ 31), Dirac monopoles (Sec.\ 2.2.1), crystal $P/T$ symmetry (Sec.\ 7.3), and discrete overlaps (App.\ A--B).\par
+  \end{tcolorbox}
+\end{frame}
+
+% 4. Quantum geometric tensor
+\begin{frame}{The quantum geometric tensor unifies Landau criticality and Chern band topology}
+  \begin{columns}[T]
+    \begin{column}{0.61\textwidth}
+      \vspace{2mm}
+      \resizebox{\linewidth}{!}{$\displaystyle
+        Q_{\mu\nu}(\theta)
+        = \langle\partial_\mu\psi_0\rvert(I-P_0)\lvert\partial_\nu\psi_0\rangle
+        = g_{\mu\nu}(\theta)-\frac{i}{2}\Omega_{\mu\nu}(\theta)$}
+      \vspace{4mm}
+
+      \begin{tikzpicture}[node distance=3mm,
+        pill/.style={rounded corners=1.5mm, draw=CourseTeal!70, fill=CoursePale,
+          minimum height=6mm, inner xsep=1.5mm, font=\scriptsize\color{CourseInk}, align=center},
+        pillg/.style={rounded corners=1.5mm, draw=CourseGold!85, fill=CourseGoldPale,
+          minimum height=6mm, inner xsep=1.5mm, font=\scriptsize\color{CourseInk}, align=center},
+        arr/.style={-{Stealth[length=2mm]}, color=CourseTealDark, thick}]
+        \node[pill] (a) {\textbf{\color{CourseTealDark}$g_{\mu\nu}$}\; Fubini--Study metric $=\chi_F$};
+        \node[right=3mm of a, pill] (b) {Landau criticality};
+        \draw[arr] (a) -- (b);
+        \node[pillg, below=4mm of a] (c) {\textbf{\color{CourseGold}$\Omega_{\mu\nu}$}\; Berry curvature};
+        \node[right=3mm of c, pillg] (d) {$C=\frac{1}{2\pi}\int\Omega\,d^2k$};
+        \draw[arr] (c) -- (d);
+      \end{tikzpicture}
+      \vspace{3mm}
+      \citesmall{Lecture 3, Sec.~5.2}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.0]
+        \draw[thick, color=CourseTeal] (0,0) circle (1.15cm);
+        \draw[color=CourseTeal!70] (0,0) ellipse (1.15cm and 0.38cm);
+        \draw[color=CourseTeal!70] (0,0) ellipse (0.38cm and 1.15cm);
+        \draw[dashed, color=CourseGray] (-1.3,0) -- (1.3,0);
+        \draw[dashed, color=CourseGray] (0,-1.3) -- (0,1.3);
+        \draw[-{Stealth[length=2.2mm]}, very thick, color=CourseTealDark]
+          (0,0) -- (0.81,0.81) node[pos=1.12, anchor=west, font=\small\color{CourseInk}] {$\hat{\mathbf{d}}(\mathbf{k})$};
+        \fill[color=CourseGold] (0,0) circle (2.2pt);
+        \draw[color=CourseGold, fill=CourseGold] (0,0) circle (2.2pt);
+        \node[font=\footnotesize, color=CourseGold, anchor=north east, fill=white, inner sep=1pt] at (0.62,-0.18) {$\mathbf{d}=0$};
+        \draw[-{Stealth[length=1.8mm]}, thick, color=CourseGold] (0,1.15) -- (0,1.48);
+        \draw[-{Stealth[length=1.8mm]}, thick, color=CourseGold] (0.81,0.81) -- (1.02,1.02);
+        \draw[-{Stealth[length=1.8mm]}, thick, color=CourseGold] (1.15,0) -- (1.48,0);
+        \draw[-{Stealth[length=1.8mm]}, thick, color=CourseGold] (-0.81,0.81) -- (-1.02,1.02);
+        \node[font=\large\bfseries, color=CourseTealDark] at (0,-1.62) {$S^2$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 5. Roadmap and Hamiltonians
+\begin{frame}{Four ML generations reduce prior input across two canonical lattice models}
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig1_roadmap.pdf}
+  \vspace{-1mm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=1.6mm,
+        left=2mm, right=2mm, top=1.5mm, bottom=1.5mm]
+        \centering
+        {\bfseries\color{CourseTealDark}1D TFIM}\par\vspace{1mm}
+        {\footnotesize$\displaystyle H(g)=-\sum_{i=1}^{L-1}\sigma_i^z\sigma_{i+1}^z+g\sum_{i=1}^{L}\sigma_i^x$\par}
+        \vspace{1mm}
+        {\footnotesize $g_c=-1$ \quad $P_x=\prod_i\sigma_i^x$\par}
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CourseGoldPale, colframe=CourseGold!80, boxrule=0.6pt, arc=1.6mm,
+        left=2mm, right=2mm, top=1.5mm, bottom=1.5mm]
+        \centering
+        {\bfseries\color{CourseTealDark}2D Generalized QWZ}\par\vspace{1mm}
+        {\small$\displaystyle H(\mathbf{k})=\mathbf{d}(\mathbf{k})\cdot\boldsymbol{\sigma}$\par}
+        \vspace{1mm}
+        {\footnotesize 2D $(m,\alpha)$: $C\in\{-3,-1,0,+1,+3\}$ \quad 50-param $H=16$\par}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 6. Generation 1
+\begin{frame}{Supervised classifiers locate known transitions yet miss unseen topological sectors}
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.66\textheight,keepaspectratio]{s04_gen1_unseen.pdf}
+  \par\vspace{1.5mm}
+  \citesmall{Carrasquilla \&{} Melko, Nat.~Phys.~2017; Zhang, Shen \&{} Zhai, PRL 2018}
+\end{frame}
+
+% 7. Generation 2
+\begin{frame}{Linear PCA tracks spin structure factors while nonlinear maps separate winding sectors}
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.66\textheight,keepaspectratio]{s05_gen2_embeddings.pdf}
+  \par\vspace{1.5mm}
+  \citesmall{Wang, PRB 2016; Wetzel, PRE 2017; Rodriguez-Nieva \&{} Scheurer, Nat.~Phys.~2019; Kottmann et al., PRL 2020}
+\end{frame}
+
+% 8. Generation 3
+\begin{frame}{Label-free indicators and active querying drop labels yet stall at the $M^D$ grid wall}
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.66\textheight,keepaspectratio]{s06_gen3_labelfree.pdf}
+  \par\vspace{1.5mm}
+  \citesmall{van Nieuwenburg et al., Nat.~Phys.~2017; Sch\"afer \&{} L\"orch, PRE 2019; Dawid et al., CUP 2025}
+\end{frame}
+
+% 9. Generation 4
+\begin{frame}{Differentiable search replaces parameter grids with an adaptive gradient flow}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=3.5mm,
+        box/.style={draw=CourseTeal!75, rounded corners=1.5mm, fill=CoursePale,
+          minimum width=4.4cm, minimum height=6mm, font=\footnotesize\color{CourseInk}, align=center},
+        arr/.style={-{Stealth[length=2mm]}, color=CourseTealDark, thick}]
+        \node[box] (th) {$\theta$};
+        \node[box, below=of th] (sol) {Differentiable solver $|\psi_0(\theta)\rangle$};
+        \node[box, below=of sol] (ae) {Unit-sphere AE $z(\theta)$};
+        \node[box, below=of ae] (loss) {Pathfinder $\mathcal{L}(\theta)$};
+        \node[box, below=of loss] (upd) {Update $\theta$ via $\partial_\alpha\mathcal{L}$};
+        \draw[arr] (th) -- (sol);
+        \draw[arr] (sol) -- (ae);
+        \draw[arr] (ae) -- (loss);
+        \draw[arr] (loss) -- (upd);
+        \draw[arr] (upd.east) -- ++(0.55cm,0) |- (th.east) node[pos=0.55, right, font=\tiny\color{CourseGray}] {$\theta$};
+      \end{tikzpicture}
+      \vspace{1mm}
+      \resizebox{0.92\linewidth}{!}{$\displaystyle
+        \mathcal{L}(\theta)=-\|z(\theta)-\mu\|_2^2
+        +w\sum_i e^{-\|\theta-\theta_i\|^2/s^2}$}\par
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{s07_gen4_qwz_walk.pdf}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \centering
+  \citesmall{Zhou et al., arXiv:2609.33802 (2026)}
+\end{frame}
+
+% 10. Epstein identity and bound
+\begin{frame}{Epstein's identity bounds every differentiable search gradient by $\sqrt{\chi_F}$}
+  \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=3mm,
+    left=4mm, right=4mm, top=2mm, bottom=2mm]
+    \centering
+    {\small$\displaystyle
+      \langle\psi_m|\partial_\alpha\psi_0\rangle
+      =\frac{\langle\psi_m|\partial_\alpha H|\psi_0\rangle}{E_0-E_m}
+      \quad (m\ne 0)$\par}
+    \vspace{1mm}
+    {\tiny\color{CourseGray}Lecture 3, Sec.~3.3, Eq.~31\par}
+  \end{tcolorbox}
+  \vspace{1mm}
+  \centering
+  \begin{tikzpicture}
+    \draw[-{Stealth[length=2.5mm]}, thick, color=CourseTealDark] (0,0.55) -- (0,0)
+      node[midway, right=1.5mm, font=\footnotesize\color{CourseInk}] {Chain rule + Cauchy--Schwarz in tangent space};
+  \end{tikzpicture}
+  \vspace{2mm}
+  {\Large$\displaystyle
+    \bigl|\partial_\alpha\mathcal{L}\bigr|
+    \le \underbrace{\bigl\|(I-P_0)\nabla_\psi\mathcal{L}\bigr\|_2}_{\substack{\text{\color{CourseTeal}\small objective sensitivity}\\[1pt]\text{\color{CourseGray}\scriptsize (neural representation)}}}
+    \;\cdot\;
+    \underbrace{\sqrt{g_{\alpha\alpha}(\theta)}}_{\substack{\text{\color{CourseGold}\small $\sqrt{\chi_F(\theta)}$}\\[1pt]\text{\color{CourseGray}\scriptsize (Hamiltonian geometry)}}}
+  $}\par
+\end{frame}
+
+% 11. TFIM parity
+\begin{frame}{Spin-flip parity protects 1D TFIM gradients from the exponentially small cat-state gap}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.50\textheight,keepaspectratio]{s09_tfim_parity.pdf}
+  \vspace{1mm}
+  \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=2mm,
+    left=3mm, right=3mm, top=1mm, bottom=1mm, width=0.94\textwidth]
+    \centering
+    \resizebox{0.96\linewidth}{!}{$\displaystyle
+      [H_{\mathrm{TFIM}},P_x]=[\partial_g H,P_x]=0
+      \implies \langle\psi_1^{\mathrm{odd}}|\partial_g H|\psi_0\rangle=0
+      \quad (\Delta E_{\mathrm{even}}\sim 1/L)$}\par
+  \end{tcolorbox}
+\end{frame}
+
+% 12. Dirac monopoles and mesh commensurability
+\begin{frame}{2D Dirac monopoles diverge as $1/|\Delta m|$ only when the momentum mesh hits the node}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.92]
+        % even grid hits corner
+        \node[font=\footnotesize\bfseries, color=CourseTealDark] at (0,1.55) {even $32^2$};
+        \draw[thick, color=CourseTealDark] (-1.1,0.2) rectangle (1.1,1.35);
+        \foreach \x in {-0.92,-0.46,0,0.46,0.88} {
+          \foreach \y in {0.38,0.76,1.12} {
+            \fill[color=CourseGray] (\x,\y) circle (0.8pt);
+          }
+        }
+        \fill[color=CourseGray] (-0.92,1.35) circle (0.8pt);
+        \fill[color=CourseGray] (-0.46,1.35) circle (0.8pt);
+        \fill[color=CourseGray] (0,1.35) circle (0.8pt);
+        \fill[color=CourseGray] (0.46,1.35) circle (0.8pt);
+        \draw[color=red!70!black, fill=red!70!black] (1.1,1.35) circle (2.4pt);
+        \draw[color=red!70!black, thick] (1.1,1.35) circle (4.5pt);
+        \node[font=\tiny, color=CourseInk, anchor=west] at (1.18,1.35) {$(\pi,\pi)$};
+        \node[font=\tiny, color=CourseGray] at (-1.1,0.02) {$-\pi$};
+        \node[font=\tiny, color=CourseGray] at (1.1,0.02) {$\pi$};
+        % odd grid misses corner
+        \node[font=\footnotesize\bfseries, color=CourseTealDark] at (0,-0.65) {odd $33^2$};
+        \draw[thick, color=CourseTealDark] (-1.1,-2.5) rectangle (1.1,-1.2);
+        \foreach \x in {-0.88,-0.44,0,0.44,0.82} {
+          \foreach \y in {-2.32,-1.92,-1.52} {
+            \fill[color=CourseGray] (\x,\y) circle (0.8pt);
+          }
+        }
+        \draw[color=red!70!black, thick] (0.82,-1.2) circle (4.5pt);
+        \draw[dashed, color=red!70!black, thick] (0.82,-1.2) -- (1.1,-1.2);
+        \node[font=\tiny, color=red!70!black, anchor=west] at (0.84,-0.95) {miss by $\pi/33$};
+        \node[font=\tiny, color=CourseGray] at (-1.1,-2.68) {$-\pi$};
+        \node[font=\tiny, color=CourseGray] at (1.1,-2.68) {$\pi$};
+      \end{tikzpicture}
+      \vspace{1mm}
+      \citesmall{Lecture 3, Sec.~2.2.1 \&{} 5.2}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{s10_qwz_dirac.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 13. Exact Chebyshev Chern
+\begin{frame}{Exact Chebyshev preimages eliminate lattice Chern errors at $600\times$ lower cost}
+  \centering
+  {\small$\displaystyle
+    C=-\sum_{d_x(k_x)=0,\; d_y(k_y)=0,\; d_z>0}
+    \mathrm{sgn}\,d_x'\;\mathrm{sgn}\,d_y'$\par}
+  \vspace{1mm}
+  {\footnotesize\color{CourseGray}Two $15\times15$ Chebyshev colleague matrices, zero momentum mesh\par}
+  \vspace{2mm}
+  \includegraphics[width=0.86\textwidth,height=0.54\textheight,keepaspectratio]{s11_fhs_vs_exact.pdf}
+\end{frame}
+
+% 14. Nyquist harmonic and SO(3)
+\begin{frame}{Even meshes blind the Nyquist harmonic while raw $\hat{\mathbf{d}}$ breaks orbital $SO(3)$ symmetry}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.50\textheight,keepaspectratio]{s12_nyquist_and_so3.pdf}
+  \vspace{1mm}
+  \begin{tcolorbox}[colback=CourseGoldPale, colframe=CourseGold!80, boxrule=0.6pt, arc=2mm,
+    left=3mm, right=3mm, top=1mm, bottom=1mm, width=0.92\textwidth]
+    \centering
+    {\small Discrete QGT (Lecture 3, App.~A):\quad
+      $\displaystyle\mathbf{x}_{\mathrm{QGT}}(\mathbf{k})
+      =\bigl(d_{\mathrm{FS},x}^2,\;d_{\mathrm{FS},y}^2,\;F_{12}/\pi\bigr)$\par}
+  \end{tcolorbox}
+\end{frame}
+
+% 15. Fifty-parameter Chern sectors
+\begin{frame}{At $D=50$, an even $32^2$ mesh reaches 185 sectors while alias-free $33^2$ drops to 132}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.66\textheight,keepaspectratio]{s13_chern50_curves.pdf}
+  \par\vspace{1.5mm}
+  \citesmall{50-parameter QWZ ($H=16$), $3\times10^5$ evaluations per realization, 5 realizations; $10^6$ isotropic reference $=152$ sectors}
+\end{frame}
+
+% 16. Causal controls
+\begin{frame}{Two causal controls prove adaptive amplification of aliased $n=16$ creates the surge}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.56\textheight,keepaspectratio]{s14_nyquist_causal.pdf}
+  \vspace{3mm}
+  \begin{tikzpicture}[node distance=2mm,
+    box/.style={draw=CourseTeal!75, rounded corners=1.5mm, fill=CoursePale,
+      minimum width=2.75cm, minimum height=9mm, inner xsep=1.5mm,
+      font=\scriptsize\color{CourseInk}, align=center},
+    arr/.style={-{Stealth[length=1.8mm]}, color=CourseTealDark, thick}]
+    \node[box] (a) {Zero AE grad\\ on $(a_{16},b_{16})$};
+    \node[box, right=of a] (b) {Pure trail\\ repulsion};
+    \node[box, right=of b] (c) {Adam normalizes\\ step};
+    \node[box, right=of c] (d) {$2\times$ harmonic $n=16$\\ ($|C|\le 256$)};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+    \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+\end{frame}
+
+% 17. Discrete QGT saturation
+\begin{frame}{Discrete QGT guarantees exact $SO(3)$ invariance but saturates under high-harmonic flux wrapping}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.0,
+        arr/.style={-{Stealth[length=2mm]}, color=CourseTealDark, thick}]
+        \draw[thick, color=CourseTealDark] (-1.1,-1.1) rectangle (1.1,1.1);
+        \draw[color=CourseTeal!50] (-1.1,0) -- (1.1,0);
+        \draw[color=CourseTeal!50] (0,-1.1) -- (0,1.1);
+        \coordinate (p1) at (-1.1,-1.1);
+        \coordinate (p2) at (1.1,-1.1);
+        \coordinate (p3) at (1.1,1.1);
+        \coordinate (p4) at (-1.1,1.1);
+        \foreach \p in {p1,p2,p3,p4} {\fill[color=CourseTealDark] (\p) circle (2pt);}
+        \draw[arr] (p1) -- ++(0.55,0.25);
+        \draw[arr] (p2) -- ++(-0.15,0.55);
+        \draw[arr] (p3) -- ++(-0.55,-0.25);
+        \draw[arr] (p4) -- ++(0.15,-0.55);
+        \node[font=\scriptsize, color=CourseInk] at (0,1.38) {$\hat{\mathbf{d}}$ rotation $>\pi/2$};
+        \node[font=\footnotesize, color=CourseTealDark] at (0,-1.48) {$d_{\mathrm{FS}}^2\to\tfrac12$};
+        \node[font=\footnotesize, color=CourseGold] at (0,-1.82) {$F_{12}\bmod 2\pi$ branch wrap};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \footnotesize
+      \setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{1.85cm}>{\centering\arraybackslash}p{2.05cm}@{}}
+        \toprule
+        & \textbf{\color{CourseTealDark}Raw $\hat{\mathbf{d}}$ ($33^2$)}
+        & \textbf{\color{CourseTealDark}Discrete QGT ($33^2$)} \\
+        \midrule
+        $R_z(\pi)$ latent shift & $1.46$ & $0.00$ (exact) \\
+        Median sectors & $132$ & $109$ \\
+        Max $|C|$ & $101$ & $68$ \\
+        Rare ($p<10^{-5}$) & $39\%$ & $11\%$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 18. Symmetry constraints and interacting frontier
+\begin{frame}{Crystal $P/T$ symmetries and interacting 2D matter point to Wilson loops and NQS geometry}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=2mm, bottom=2mm]
+        \centering
+        {\bfseries\color{CourseTealDark}Symmetry Constraints (Lecture 3, Sec.~7.3)\par}
+        \vspace{2mm}
+        \footnotesize
+        \setlength{\tabcolsep}{2pt}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{@{}ll@{}}
+          $P$: & $\Omega(-\mathbf{k})=+\Omega(\mathbf{k})$ \\
+          $T$: & $\Omega(-\mathbf{k})=-\Omega(\mathbf{k})\implies C=0$ \\
+          $PT$: & $\Omega(\mathbf{k})\equiv0\implies$ need $\mathbb{Z}_2$ / Wilson loops \\
+        \end{tabular}
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{tcolorbox}[colback=CourseGoldPale, colframe=CourseGold!80, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=2mm, bottom=2mm]
+        \centering
+        {\bfseries\color{CourseTealDark}Interacting 2D Frontier (Dawid et al., Ch.~5)\par}
+        \vspace{2mm}
+        {\small$\displaystyle S_{\alpha\beta}\dot{\theta}_\beta=-\partial_\alpha E(\theta)$\par}
+        \vspace{2mm}
+        \resizebox{0.90\linewidth}{!}{$\displaystyle S_{\alpha\beta}=\mathrm{Re}\,\langle\partial_\alpha\psi_\theta|(I-P_0)|\partial_\beta\psi_\theta\rangle=g_{\alpha\beta}(\theta)$}\par
+        \vspace{2mm}
+        \begin{tcolorbox}[colback=white, colframe=CourseGold!80, boxrule=0.5pt, arc=2mm,
+          left=2mm, right=2mm, top=1mm, bottom=1mm]
+          \centering
+          {\footnotesize Stochastic Reconfiguration metric $=$ QGT\par}
+        \end{tcolorbox}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 19. Summary tiles
+\begin{frame}{What we asked, what we proved: quantum geometry governs discovery}
+  \begin{tcolorbox}[colback=white, colframe=CourseTeal!75, boxrule=0.6pt, arc=1.6mm,
+    left=2.5mm, right=2.5mm, top=1.4mm, bottom=1.4mm, before skip=0pt, after skip=0pt]
+    {\footnotesize\linespread{0.95}\textbf{\color{CourseTealDark}Problem asked:} Can autonomous search map high-$D$ topological phases without labels or $M^D$ grids, and what sets its limits?\par\vspace{0.8mm}\textbf{\color{CourseGold}Answer proved:} Yes on 2D QWZ ($5/5$ sectors from one $C=0$ point), yet every gradient, mesh surge, and gauge drift is fixed by quantum geometry.\par}
+  \end{tcolorbox}
+  \vspace{1.5mm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=1.2mm, bottom=1.2mm, before skip=0pt, after skip=0pt]
+        {\small\bfseries\color{CourseTealDark}Benchmark\par}
+        \vspace{0.7mm}
+        {\footnotesize\linespread{0.95}$5/5$ QWZ sectors from one $C=0$ start (vs $0\%$ supervised on $|C|=3$)\par}
+      \end{tcolorbox}
+      \vspace{1.5mm}
+      \begin{tcolorbox}[colback=CourseGoldPale, colframe=CourseGold!80, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=1.2mm, bottom=1.2mm, before skip=0pt, after skip=0pt]
+        {\small\bfseries\color{CourseTealDark}Nyquist Causal Proof\par}
+        \vspace{0.7mm}
+        {\footnotesize\linespread{0.95}$32^2$ surge ($185$ vs $132$ clamped) driven by aliased $n=16$ pumping\par}
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[colback=CourseGoldPale, colframe=CourseGold!80, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=1.2mm, bottom=1.2mm, before skip=0pt, after skip=0pt]
+        {\small\bfseries\color{CourseTealDark}Epstein--QGT Bound\par}
+        \vspace{0.7mm}
+        {\footnotesize\linespread{0.95}$|\partial_\alpha\mathcal{L}|\le\|\nabla\mathcal{L}\|_2\sqrt{\chi_F}$; $\mathbb{Z}_2$ parity keeps 1D TFIM smooth\par}
+      \end{tcolorbox}
+      \vspace{1.5mm}
+      \begin{tcolorbox}[colback=CoursePale, colframe=CourseTeal!75, boxrule=0.6pt, arc=1.6mm,
+        left=2.5mm, right=2.5mm, top=1.2mm, bottom=1.2mm, before skip=0pt, after skip=0pt]
+        {\small\bfseries\color{CourseTealDark}Gauge Invariance\par}
+        \vspace{0.7mm}
+        {\footnotesize\linespread{0.95}Discrete QGT removes $R_z(\pi)$ drift ($1.46\to0$) vs $F_{12}$ wrapping ($109$)\par}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 20. Thank You
+\begin{frame}[plain]
+  \vspace*{1.1cm}
+  {\Huge\bfseries\color{CourseTealDark}Thank You\par}
+  \vspace{2mm}{\large\color{CourseGold}Questions \& Discussion\par}
+  \vspace{4mm}{\color{CourseTeal}\rule{0.65\textwidth}{1pt}\par}
+  \vspace{5mm}{\normalsize\bfseries\color{CourseInk}From Phase Classification to Autonomous Phase Discovery\par}
+  \vspace{2mm}{\small\color{CourseGray}Reza Sattary \textbar\ \href{mailto:sattary@iasbs.ac.ir}{sattary@iasbs.ac.ir} \textbar\ IASBS Zanjan\par}
+  \vspace{3mm}{\small\color{CourseGray}\href{https://github.com/sattary/cm2-fall2026-ml-phase-discovery}{github.com/sattary/cm2-fall2026-ml-phase-discovery}\par}
+  \vspace{7mm}{\tiny\color{CourseGray}Backup slides A--C follow: Chebyshev indexing, discrete QGT, and full 50-parameter table\par}
+\end{frame}
+
+\appendix
+
+% 21. Backup A: Chebyshev colleague matrix
+\begin{frame}{Backup A: Exact Chebyshev colleague matrix for Eq.~(E1)}
+  \centering
+  {\large$\displaystyle \sin(nk)=\sin k\,U_{n-1}(\cos k)$\par}
+  \vspace{5mm}
+  \small
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{\color{CourseTealDark}FHS lattice $N$}
+    & \textbf{\color{CourseTealDark}Exact agreement}
+    & \textbf{\color{CourseTealDark}Mean $|\Delta C|$}
+    & \textbf{\color{CourseTealDark}Time} \\
+    \midrule
+    $96^2$ & $36.8\%$ & $2.956$ & $1.94\,\mathrm{ms}$ \\
+    $192^2$ & $71.8\%$ & $1.048$ & $7.22\,\mathrm{ms}$ \\
+    $384^2$ & $91.0\%$ & $0.288$ & $33.4\,\mathrm{ms}$ \\
+    $768^2$ & $97.8\%$ & $0.064$ & $166.4\,\mathrm{ms}$ \\
+    Exact Chebyshev & $100\%$ & $0$ & $0.27\,\mathrm{ms}$ \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% 22. Backup B: Discrete QGT from Bloch overlaps
+\begin{frame}{Backup B: Discrete QGT from Bloch overlaps (Lecture 3, App.~A--B)}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.05,
+        arr/.style={-{Stealth[length=2mm]}, color=CourseTealDark, thick},
+        lab/.style={font=\footnotesize, color=CourseInk}]
+        \coordinate (k) at (-1.3,-1.3);
+        \coordinate (kx) at (1.3,-1.3);
+        \coordinate (kxy) at (1.3,1.3);
+        \coordinate (ky) at (-1.3,1.3);
+        \foreach \p in {k,kx,kxy,ky} {\fill[color=CourseTealDark] (\p) circle (2.2pt);}
+        \draw[arr] (k) -- (kx) node[midway, below=1mm, lab] {$U_x(\mathbf{k})$};
+        \draw[arr] (kx) -- (kxy) node[midway, right=1mm, lab] {$U_y(\mathbf{k}+\hat{\mathbf{e}}_x)$};
+        \draw[arr] (ky) -- (kxy) node[midway, above=1mm, lab] {$U_x(\mathbf{k}+\hat{\mathbf{e}}_y)$};
+        \draw[arr] (k) -- (ky) node[midway, left=1mm, lab] {$U_y(\mathbf{k})$};
+        \node[lab, below left=1mm of k] {$\mathbf{k}$};
+        \node[font=\small\bfseries, color=CourseGold] at (0,0) {$\Omega_1+\Omega_2$};
+        \node[lab] at (1.55,1.55) {plaquette};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \resizebox{0.94\linewidth}{!}{$\displaystyle
+        U_\mu(\mathbf{k})=\langle u_-(\mathbf{k})|u_-(\mathbf{k}+\hat{\mathbf{e}}_\mu)\rangle$}\par
+      \vspace{3mm}
+      \resizebox{0.94\linewidth}{!}{$\displaystyle
+        d_{\mathrm{FS},\mu}^2(\mathbf{k})
+        =1-|U_\mu(\mathbf{k})|^2
+        =\tfrac12\bigl[1-\hat{\mathbf{d}}(\mathbf{k})\cdot\hat{\mathbf{d}}(\mathbf{k}+\hat{\mathbf{e}}_\mu)\bigr]$}\par
+      \vspace{3mm}
+      \resizebox{0.94\linewidth}{!}{$\displaystyle
+        \begin{aligned}
+          F_{12}(\mathbf{k})
+          &=\arg\bigl[U_x(\mathbf{k})\,U_y(\mathbf{k}+\hat{\mathbf{e}}_x)
+             U_x^*(\mathbf{k}+\hat{\mathbf{e}}_y)U_y^*(\mathbf{k})\bigr] \\
+          &=-\tfrac12(\Omega_1+\Omega_2)\in(-\pi,\pi]
+        \end{aligned}$}\par
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 23. Backup C: Complete quantitative summary
+\begin{frame}{Backup C: Complete 50-parameter quantitative summary ($3\times10^5$ evaluations)}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.6cm}@{}}
+    \toprule
+    \textbf{\color{CourseTealDark}Ensemble}
+    & \textbf{\color{CourseTealDark}Median [range] (union)}
+    & \textbf{\color{CourseTealDark}$C$ range}
+    & \textbf{\color{CourseTealDark}$\mathrm{RMS}_{16}$}
+    & \textbf{\color{CourseTealDark}Rare $p<10^{-5}$}
+    & \textbf{\color{CourseTealDark}Beyond $10^6$} \\
+    \midrule
+    Isotropic random & $139.0$ $[136,141]$ ($159$) & $[-87,94]$ & $--$ & $52\%$ & $4.0$ \\
+    Even $32^2$ & $185.0$ $[169,193]$ ($226$) & $[-151,147]$ & $0.282$ & $91\%$ & $34.0$ \\
+    Odd $33^2$ & $132.0$ $[124,139]$ ($155$) & $[-101,93]$ & $0.200$ & $39\%$ & $3.0$ \\
+    $SO(3)$-inv.\ QGT & $109.0$ $[105,118]$ ($130$) & $[-68,65]$ & $0.172$ & $11\%$ & $0.0$ \\
+    Multi-start $33^2$ & $132.0$ $[123,147]$ ($158$) & $[-80,98]$ & $0.195$ & $42\%$ & $2.4$ \\
+    Reconstruction $33^2$ & $136.0$ $[126,140]$ ($156$) & $[-92,109]$ & $0.198$ & $44\%$ & $3.2$ \\
+    \midrule
+    Control: even $34^2$ TRIM & $139.0$ $[133,145]$ & $[-89,96]$ & $0.200$ & $--$ & $--$ \\
+    Control: $32^2$, $a_{16}{=}b_{16}{=}0$ & $132.0$ $[131,133]$ & $[-95,81]$ & $0.000$ & $--$ & $--$ \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\end{document}

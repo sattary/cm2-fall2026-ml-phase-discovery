@@ -1,0 +1,184 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mlmodern}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+% Exact palette shared with the data figures
+\definecolor{Teal}{HTML}{0F6B68}
+\definecolor{TealPale}{HTML}{EEF6F5}
+\definecolor{Blue}{HTML}{0072B2}
+\definecolor{BluePale}{HTML}{F0F5FA}
+\definecolor{Verm}{HTML}{D55E00}
+\definecolor{VermPale}{HTML}{FDF3EC}
+\definecolor{Gold}{HTML}{A6761D}
+\definecolor{GoldPale}{HTML}{FBF7EE}
+\definecolor{Ink}{HTML}{1A1A1A}
+\definecolor{Muted}{HTML}{555555}
+\definecolor{Border}{HTML}{B8C4C4}
+
+\tikzset{
+  stage/.style={
+    draw, rounded corners=2.4pt, line width=0.65pt,
+    minimum height=4.28cm, anchor=north west, inner sep=0pt
+  },
+  headerband/.style={
+    rounded corners=2.1pt, minimum height=0.42cm, inner sep=0pt,
+    anchor=north west
+  },
+  % 5.7pt titles: the full stage titles overflow their bands at \scriptsize (7pt)
+  titlestyle/.style={font=\fontsize{5.7pt}{7pt}\selectfont\bfseries, inner sep=0pt},
+  bodytext/.style={font=\scriptsize, align=center, inner sep=0pt, text=Ink},
+  card/.style={
+    draw, rounded corners=2.4pt, line width=0.7pt,
+    minimum width=4.10cm, minimum height=1.775cm,
+    anchor=north west, inner sep=0pt
+  },
+  arrowstyle/.style={
+    -{Stealth[length=4.5pt,width=3.2pt]}, line width=0.8pt
+  },
+  spinarrow/.style={
+    -{Stealth[length=2.4pt,width=1.8pt]}, line width=0.6pt, draw=Ink!80
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+  % ============================ Stage 1 ============================
+  \node[stage, fill=BluePale, draw=Blue!60, minimum width=4.20cm] (s1) at (0,0) {};
+  \node[headerband, fill=Blue!12, minimum width=4.14cm] at (0.03,-0.05) {};
+  \node[titlestyle, text=Blue!45!black] at (2.10,-0.26) {1. Quantum Models \& Geometry};
+
+  % 1D TFIM open chain, 4 sites (left) and 2D QWZ Brillouin zone (right).
+  % Open chain: bonds only between neighbours, no end-to-end bond,
+  % matching the OBC TFIM Hamiltonian of Eq.~(6).
+  \def\cxA{1.04}
+  \def\cyA{-1.62}
+  \draw[Blue!75, line width=0.65pt] (\cxA-0.48,\cyA) -- (\cxA+0.48,\cyA);
+  \foreach \dx/\dir in {-0.48/1, -0.16/0, 0.16/1, 0.48/0} {%
+    \coordinate (nd) at (\cxA+\dx,\cyA);
+    \filldraw[fill=Blue, draw=BluePale, line width=0.5pt] (nd) circle[radius=1.8pt];
+    \ifnum\dir=1
+      \draw[spinarrow] ($(nd)+(0,-0.13)$) -- ($(nd)+(0,0.13)$);
+    \else
+      \draw[spinarrow] ($(nd)+(0,0.13)$) -- ($(nd)+(0,-0.13)$);
+    \fi
+  }
+  \node[font=\tiny, text=Blue!60!black, inner sep=0pt] at (\cxA,-1.02) {1D TFIM};
+
+  \def\cxB{3.16}
+  \def\cyB{-1.62}
+  \filldraw[fill=white, draw=Blue!70, line width=0.65pt]
+    (\cxB-0.48,\cyB+0.48) rectangle (\cxB+0.48,\cyB-0.48);
+  \draw[Blue!25, line width=0.4pt]
+    (\cxB,\cyB-0.48) -- (\cxB,\cyB+0.48);
+  \draw[Blue!25, line width=0.4pt]
+    (\cxB-0.48,\cyB) -- (\cxB+0.48,\cyB);
+  % Winding loop inside the zone
+  \draw[Blue!70, line width=0.6pt,
+        -{Stealth[length=3.4pt,width=2.4pt]}]
+    ($(\cxB,\cyB)+(0.22,0)$) arc[start angle=0, end angle=300, radius=0.22cm];
+  \filldraw[fill=Blue, draw=white, line width=0.4pt]
+    (\cxB,\cyB) circle[radius=1.2pt];
+  \node[font=\tiny, text=Blue!60!black, inner sep=0pt] at (\cxB,-1.02) {2D QWZ};
+
+  % Hamiltonians and Lecture 3 anchors
+  \node[bodytext] at (2.10,-3.08) {%
+    $H_{\mathrm{TFIM}}$ \quad $H(\mathbf{k}) = \mathbf{d}\cdot\boldsymbol{\sigma}$\\[1.5pt]
+    $Q_{\mu\nu} = g_{\mu\nu} - \tfrac{i}{2}\Omega_{\mu\nu}$\\[1.5pt]
+    Berry flux $F_{12}$, \textcolor{Blue!55!black}{Chern $C$}};
+
+  % ============================ Stage 2 ============================
+  \node[stage, fill=TealPale, draw=Teal!60, minimum width=4.25cm] (s2) at (4.45,0) {};
+  \node[headerband, fill=Teal!10, minimum width=4.19cm] at (4.48,-0.05) {};
+  \node[titlestyle, text=Teal!50!black] at (6.575,-0.26) {2. Sweep-Based ML (Gen 1--3)};
+
+  \def\rowX{4.59}
+  \node[anchor=west, align=left, font=\scriptsize, inner sep=0pt, text=Ink]
+    at (\rowX,-1.44) {%
+      \textbf{\color{Teal!55!black}Gen 1} Supervised classifiers\\[1.2pt]
+      \textcolor{Muted}{(known order / winding sectors)}};
+
+  \node[anchor=west, align=left, font=\scriptsize, inner sep=0pt, text=Ink]
+    at (\rowX,-2.38) {%
+      \textbf{\color{Teal!55!black}Gen 2} Spectral \& manifold\\[1.2pt]
+      \textcolor{Muted}{(PCA, Diffusion Maps, AE)}};
+
+  \node[anchor=west, align=left, font=\scriptsize, inner sep=0pt, text=Ink]
+    at (\rowX,-3.32) {%
+      \textbf{\color{Teal!55!black}Gen 3} Label-free \& active\\[1.2pt]
+      \textcolor{Verm}{\textbf{($M^D$ parameter-grid wall)}}};
+
+  % Subtle row separators
+  \draw[Teal!30, line width=0.4pt] (4.47,-1.90) -- (8.48,-1.90);
+  \draw[Teal!30, line width=0.4pt] (4.47,-2.84) -- (8.48,-2.84);
+
+  % ============================ Stage 3 ============================
+  \def\cxC{11.00}
+  \node[titlestyle, text=Ink, inner sep=0pt]
+    at (\cxC,-0.26) {3. Differentiable Search (Gen 4)};
+
+  % Top card: closed discovery loop
+  \node[card, fill=VermPale, draw=Verm] (c3t) at (8.95,-0.57) {};
+  \node[font=\scriptsize, align=center, text=Ink, inner sep=0pt]
+    at (\cxC,-1.4575) {%
+      \textbf{\color{Verm}Adaptive parameter flow}\\[2.2pt]
+      Differentiable solver $\to$\\[1.2pt]
+      Latent $z(\theta)$ $\to$ gradient flow\\[1.2pt]
+      $\mathcal{L} = -\|z-\mu\|^2 + \mathrm{trail}$};
+
+  % Bottom card: Epstein--QGT bound
+  \node[card, fill=VermPale, draw=Verm] (c3b) at (8.95,-2.505) {};
+  \node[font=\scriptsize, align=center, text=Ink, inner sep=0pt]
+    at (\cxC,-3.3925) {%
+      \textbf{\color{Verm}Quantum-metric bound}\\[2.2pt]
+      $|\partial_\alpha \mathcal{L}| \le \|(I\!-\!P_0)\nabla_\psi \mathcal{L}\|\sqrt{\chi_F}$};
+
+  % ============================ Stage 4 ============================
+  \node[stage, fill=GoldPale, draw=Gold!75, minimum width=4.35cm] (s4) at (13.40,0) {};
+  \node[headerband, fill=Gold!12, minimum width=4.29cm] at (13.43,-0.05) {};
+  \node[titlestyle, text=Gold!45!black] at (15.575,-0.26) {4. BZ \& Gauge Audit ($D=50$)};
+
+  \def\rowX{13.54}
+  \node[anchor=west, align=left, font=\scriptsize, inner sep=0pt, text=Ink]
+    at (\rowX,-1.44) {%
+      \textbf{\color{Gold!55!black}1.} BZ Nyquist aliasing\\[1.2pt]
+      \textcolor{Muted}{(even $32^2$ vs odd $33^2, 34^2$)}};
+
+  \node[anchor=west, align=left, font=\scriptsize, inner sep=0pt, text=Ink]
+    at (\rowX,-2.38) {%
+      \textbf{\color{Gold!55!black}2.} Orbital $SO(3)$-inv.\ QGT\\[1.2pt]
+      \textcolor{Muted}{($d^2_{\mathrm{FS}}$, $F_{12}/\pi$ vs raw $\hat{\mathbf{d}}$)}};
+
+  \node[anchor=west, align=left, font=\scriptsize, inner sep=0pt, text=Ink]
+    at (\rowX,-3.32) {%
+      \textbf{\color{Gold!55!black}3.} Exact Chebyshev Chern\\[1.2pt]
+      \textcolor{Muted}{(Eq.~(E1) preimages vs FHS)}};
+
+  % Subtle row separators
+  \draw[Gold!30, line width=0.4pt] (13.42,-1.90) -- (17.53,-1.90);
+  \draw[Gold!30, line width=0.4pt] (13.42,-2.84) -- (17.53,-2.84);
+
+  % ============================ Flow arrows ============================
+  % Stage 1 -> Stage 2 (straight, aligned with the comparison-card midpoint)
+  \draw[arrowstyle, draw=Ink!75] (4.20,-2.425) -- (4.45,-2.425);
+
+  % Stage 2 -> Stage 3 (symmetric split to both cards)
+  \draw[arrowstyle, draw=Verm]
+    (8.70,-2.425) .. controls +(0.13,0) and +(-0.13,0) .. (8.95,-1.4575);
+  \draw[arrowstyle, draw=Verm]
+    (8.70,-2.425) .. controls +(0.13,0) and +(-0.13,0) .. (8.95,-3.3925);
+
+  % Stage 3 -> Stage 4 (two branches merging into one crisp arrow)
+  \coordinate (merge) at (13.24,-2.425);
+  \draw[line width=0.8pt, draw=Verm]
+    (13.05,-1.4575) .. controls +(0.10,0) and +(-0.09,0) .. (merge);
+  \draw[line width=0.8pt, draw=Verm]
+    (13.05,-3.3925) .. controls +(0.10,0) and +(-0.09,0) .. (merge);
+  \fill[Ink!75] (merge) circle[radius=0.7pt];
+  \draw[arrowstyle, draw=Ink!75] (merge) -- (13.40,-2.425);
+
+\end{tikzpicture}
+\end{document}

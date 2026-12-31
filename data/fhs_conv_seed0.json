@@ -1,0 +1,33 @@
+{
+  "Ns": [
+    96,
+    192,
+    384,
+    768
+  ],
+  "arm": "fhs_conv",
+  "n_points": 500,
+  "per_N": {
+    "192": {
+      "agreement_rate": 0.718,
+      "mean_abs_err": 1.048,
+      "mean_ms": 7.224021803587675
+    },
+    "384": {
+      "agreement_rate": 0.91,
+      "mean_abs_err": 0.288,
+      "mean_ms": 33.4253669064492
+    },
+    "768": {
+      "agreement_rate": 0.978,
+      "mean_abs_err": 0.064,
+      "mean_ms": 166.3616947773844
+    },
+    "96": {
+      "agreement_rate": 0.368,
+      "mean_abs_err": 2.956,
+      "mean_ms": 1.9406672921031713
+    }
+  },
+  "seed": 0
+}

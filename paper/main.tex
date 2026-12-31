@@ -1,0 +1,330 @@
+% !TeX program = lualatex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[
+  top=1.80cm,
+  bottom=1.80cm,
+  left=1.80cm,
+  right=1.80cm
+]{geometry}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{placeins}
+\usepackage{multicol}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{mlmodern}
+\usepackage{fontspec}
+
+\definecolor{CourseTeal}{HTML}{176B69}
+\definecolor{CourseTealDark}{HTML}{0E4A48}
+\definecolor{CourseGray}{HTML}{5E6B69}
+\definecolor{CourseInk}{HTML}{222E2D}
+\definecolor{LinkBlue}{HTML}{1557B0}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=CourseTeal,
+  citecolor=CourseTeal,
+  urlcolor=LinkBlue,
+  pdftitle={Quantum Geometry of Autonomous Phase Discovery},
+  pdfauthor={Reza Sattary}
+}
+
+\linespread{1.05}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0.32em}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+
+\titleformat{\section}
+  {\Needspace{4\baselineskip}\large\bfseries\color{CourseTealDark}}
+  {\thesection.}{0.5em}{}
+  [\vspace{-0.4em}\textcolor{CourseTeal!35}{\rule{\linewidth}{0.5pt}}\nopagebreak]
+
+\titlespacing*{\section}{0pt}{0.55em}{0.20em}
+\titlespacing*{\subsection}{0pt}{0.38em}{0.14em}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{CourseInk}}
+  {\thesubsection}{0.5em}{}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=CourseTealDark},
+  margin=0.2cm,
+  skip=3pt
+}
+
+\newcommand{\projectcode}{CM2 Seminar}
+\newcommand{\papertitle}{Quantum Geometry of Autonomous Phase Discovery}
+\newcommand{\studentname}{Reza Sattary}
+\newcommand{\studentaffiliation}{Department of Physics, Institute for Advanced Studies in Basic Sciences (IASBS), Zanjan, Iran}
+\newcommand{\studentemail}{sattary@iasbs.ac.ir}
+\newcommand{\projecturl}{https://github.com/sattary/cm2-fall2026-ml-phase-discovery}
+\newcommand{\courseterm}{Condensed Matter Physics 2 \textbar\ Fall 2026}
+
+\makeatletter
+\def\ps@paperplain{%
+  \let\@mkboth\@gobbletwo
+  \def\@oddhead{{\footnotesize\color{CourseGray}\courseterm}\hfill{\footnotesize\color{CourseGray}\projectcode}}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil{\footnotesize\color{CourseGray}Page \thepage\ of \pageref{LastPage}}\hfil}%
+  \let\@evenfoot\@oddfoot
+}
+\def\ps@paperfirst{%
+  \let\@mkboth\@gobbletwo
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \def\@oddfoot{\hfil{\footnotesize\color{CourseGray}Page \thepage\ of \pageref{LastPage}}\hfil}%
+  \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{paperplain}
+
+\begin{document}
+\thispagestyle{paperfirst}
+
+\noindent
+{\footnotesize\bfseries\color{CourseTeal}\courseterm}
+\hfill
+{\footnotesize\bfseries\color{white}\colorbox{CourseTealDark}{\strut\;\projectcode\;}}
+
+\vspace{1mm}
+\noindent\textcolor{CourseTeal}{\rule{\linewidth}{0.8pt}}
+
+\begin{center}
+  {\Large\bfseries\color{CourseTealDark}\papertitle\par}
+  \vspace{1.2mm}
+  {\normalsize\bfseries\color{CourseInk}\studentname\textsuperscript{*}}\\[0.4mm]
+  {\small\itshape\color{CourseGray}\studentaffiliation}\\[0.3mm]
+  {\small\color{CourseGray}\href{\projecturl}{github.com/sattary/cm2-fall2026-ml-phase-discovery}}
+\end{center}
+\begingroup
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
+\footnotetext[1]{Email: \href{mailto:\studentemail}{\studentemail}}%
+\endgroup
+
+\vspace{1mm}
+\noindent{\small\textbf{\color{CourseTealDark}Abstract.}\enspace
+Quantum geometry sets both the gradients and the grid artifacts of autonomous phase search. Comparing four generations of phase-mapping methods on the one-dimensional transverse-field Ising chain and a two-dimensional Qi-Wu-Zhang Chern insulator, I use the Epstein identity from Lecture 3 to bound differentiable search gradients through the fidelity susceptibility. Spin-flip parity keeps that bound smooth across the Ising transition, while finite momentum grids in two dimensions cause Dirac-node divergences, Nyquist-aliased pumping of the highest harmonic on even grids, and orbital-basis drift that a discrete quantum geometric tensor removes at the cost of flux wrapping.}
+
+\vspace{1mm}
+\noindent\textcolor{CourseTeal!35}{\rule{\linewidth}{0.5pt}}
+
+\section{Introduction and models}
+
+Both symmetry-breaking transitions and topological band phases are controlled by the quantum geometric tensor (QGT) of a non-degenerate ground state \cite{abedinpour,dawid},
+\begin{equation}
+  Q_{\mu\nu}(\theta) = \langle\partial_\mu\psi_0\rvert(I-P_0)\lvert\partial_\nu\psi_0\rangle = g_{\mu\nu}(\theta) - \frac{i}{2}\,\Omega_{\mu\nu}(\theta),
+  \label{eq:qgt_def}
+\end{equation}
+where the projector keeps only transitions to excited states. The real part is the Fubini-Study metric, whose diagonal entries match the fidelity susceptibility near a continuous transition; the imaginary part is the Berry curvature, which integrates to the Chern number in two dimensions and comes from band-touching Dirac points \cite{abedinpour}.
+
+Autonomous search avoids the exponential cost of sweeping a parameter grid by differentiating a neural objective directly through the ground-state solver \cite{zhou}. Because every step differentiates the ground state, Eq.~\eqref{eq:qgt_def} controls how the walk behaves near phase boundaries (Fig.~\ref{fig:roadmap}).
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_roadmap.pdf}
+  \caption{Overview of the study, linking the two lattice models and the QGT to the four method generations, the Epstein gradient bound, and the fifty-parameter Chern search.}
+  \label{fig:roadmap}
+\end{figure}
+
+I test all methods on two lattice models. The first is the open-boundary transverse-field Ising model (TFIM),
+\begin{equation}
+  H_{\mathrm{TFIM}}(g) = -\sum_{i=1}^{L-1}\sigma_i^z\sigma_{i+1}^z + g\sum_{i=1}^{L}\sigma_i^x,
+  \label{eq:tfim}
+\end{equation}
+which undergoes a symmetry-breaking transition at unit field magnitude and commutes with global spin-flip parity. The second is the two-band Qi-Wu-Zhang (QWZ) Chern insulator, studied on a two-parameter slice with five Chern phases and on the fifty-parameter extension from Zhou et al.~\cite{zhou}.
+
+\section{Comparison of methods}
+
+Each generation of methods uses less prior knowledge than the last (Table~\ref{tab:taxonomy}, Fig.~\ref{fig:benchmark}).
+
+\textbf{Generations 1 and 2.} Supervised classifiers fail on topological phases absent from their training labels \cite{carrasquilla,zhang}. On the TFIM, a multilayer perceptron places the transition close to the exact value, yet when trained on only three QWZ Chern sectors it assigns zero accuracy to the held-out sectors because no output class exists for them (Fig.~\ref{fig:benchmark}e).
+
+Unsupervised methods drop labels, but linear projections miss topological structure. Principal component analysis (PCA), which projects onto leading covariance directions, separates the TFIM phases (measured by the adjusted Rand index, ARI) yet mixes QWZ winding sectors \cite{wang,wetzel}. Diffusion maps improve QWZ separation by clustering local similarity graphs \cite{rodriguez}, and an autoencoder (AE) trained on the trivial phase flags every nontrivial sector as an anomaly at unit AUROC, the area under the receiver operating characteristic curve \cite{kottmann}; all three still require fixed grids.
+
+\textbf{Generations 3 and 4.} Label-free boundary detectors and active sampling reduce label requirements without eliminating parameter-space scaling. On the open TFIM chain, learning by confusion \cite{vann} and prediction-based divergence \cite{schaefer} both peak near the transition, shifted slightly by finite size (Fig.~\ref{fig:benchmark}b). Gaussian-process (GP) active sampling \cite{dawid} queries where uncertainty is largest and finds all five QWZ sectors in fewer evaluations than a dense grid (Fig.~\ref{fig:benchmark}f), though its cubic covariance cost restricts it to low dimensions.
+
+Autonomous search drops the parameter grid by following gradients of a latent-space objective \cite{zhou}. A differentiable solver maps couplings to a state representation compressed by a unit-sphere AE; starting from one trivial point with mean latent vector $\mu$, the walk minimizes
+\begin{equation}
+  \mathcal{L}(\theta) = -\bigl\|z(\theta)-\mu\bigr\|_2^2 + w\sum_{i\in\mathrm{trail}}\exp\!\bigl(-\|\theta-\theta_i\|_2^2/s^2\bigr),
+  \label{eq:pathfinder}
+\end{equation}
+and periodically retrains the AE. On the QWZ slice, a single walk from the trivial phase visits all five Chern sectors without a grid or labels (Fig.~\ref{fig:benchmark}d).
+
+\begin{table}[htb]
+  \centering
+  \caption{Summary of the four methods tested on the ten-site TFIM chain and the two-parameter QWZ slice. Here $M^D$ denotes an $M$-point grid along each of $D$ couplings.}
+  \label{tab:taxonomy}
+  \setlength{\tabcolsep}{3pt}
+  \footnotesize
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.6cm} >{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{5.50cm} @{}}
+    \toprule
+    Gen. & Method & Prior & Topology & Scaling & Measured result \\
+    \midrule
+    1 & Supervised classifiers \cite{carrasquilla,zhang} & Labels on grid & Trained only & $M^D$ + labels & TFIM $g_c^{\mathrm{est}}=-0.88\pm0.12$; unseen $|C|=3$ acc.\ $0\%$ \\
+    2 & PCA, diffusion maps, AE \cite{wang,wetzel,rodriguez,kottmann} & Unlabelled grid & Clusters / flags & $M^D$ sweep & PCA ARI $0.69$/$0.32$; diff.\ $0.58$/$0.39$; AE AUROC $1.00$ \\
+    3 & Confusion, divergence, GP \cite{vann,schaefer,dawid} & Unlabelled box & Via boundaries & Fewer queries & Peaks $-0.70$, $-0.78$; GP $5/5$ in $120$ evals \\
+    4 & Autonomous flow \cite{zhou,dawid} & One $C=0$ start & Post-hoc count & Walk length & $5/5$ QWZ sectors from one start; $D=50$ in Sec.~4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[scale=1]{figures/fig2_review_benchmark.pdf}
+  \caption{Comparison of the four methods on the ten-site TFIM chain and the two-parameter QWZ slice. (a) Supervised estimate and leading PCA component. (b) Confusion accuracy and predictive divergence. (c) Three autonomous TFIM walks; stars mark AE retrains. (d) QWZ Chern map with the single-start walk reaching all five sectors. (e) Anomaly map of an AE trained in the trivial phase. (f) GP active queries finding all five sectors.}
+  \label{fig:benchmark}
+\end{figure}
+
+\section{Geometric analysis}
+
+\subsection{Gradient bound and gap closings}
+
+The fidelity susceptibility sets an upper bound on every differentiable search gradient. From Lecture 3, Sec.~3.3, Eq.~(31) \cite{abedinpour}, the off-diagonal derivative of a ground state satisfies the Epstein identity,
+\begin{equation}
+  \langle\psi_m\rvert\partial_\alpha\psi_0\rangle = \frac{\langle\psi_m\rvert\partial_\alpha H\lvert\psi_0\rangle}{E_0 - E_m}\qquad (m\ne 0).
+  \label{eq:epstein}
+\end{equation}
+For any phase-invariant loss, projecting the wavefunction gradient orthogonal to the ground state and applying Cauchy-Schwarz yields
+\begin{equation}
+  \bigl|\partial_\alpha\mathcal{L}\bigr| = \bigl|\mathrm{Re}\,\langle(I-P_0)\nabla_\psi\mathcal{L}\rvert(I-P_0)\partial_\alpha\psi_0\rangle\bigr|
+  \le \bigl\|(I-P_0)\nabla_\psi\mathcal{L}\bigr\|_2\,\sqrt{g_{\alpha\alpha}(\theta)},
+  \label{eq:bound}
+\end{equation}
+where the diagonal metric equals the fidelity susceptibility. This inequality separates the neural objective sensitivity from the geometric factor fixed by the Hamiltonian.
+
+Spin-flip parity keeps this bound finite across the ordered phase of the TFIM. Although the lowest odd-parity gap shrinks exponentially with chain length, both the Hamiltonian and its field derivative commute with spin-flip parity, so that transition matrix element vanishes to numerical precision across all chain lengths tested (Fig.~\ref{fig:epstein}a). Only even-parity excitations remain, producing a smooth, algebraically growing peak in the susceptibility and letting all three autonomous walks cross the transition once parity is projected (Figs.~\ref{fig:epstein}b and~\ref{fig:benchmark}c).
+
+In two dimensions, momentum-grid placement controls whether a Dirac band touching causes a gradient divergence (Lecture 3, Sec.~2.2.1 \cite{abedinpour}). At the time-reversal-invariant momentum (TRIM) corner of the Brillouin zone, the even grid lands directly on the closing node and the transverse gradient diverges inversely with distance to the transition (Fig.~\ref{fig:epstein}c). An odd grid misses that corner and plateaus at a finite value, and at an off-corner crossing both grids plateau.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[scale=1]{figures/fig3_epstein_qgt.pdf}
+  \caption{Tests of the Epstein bound on the TFIM and QWZ models. (a) On a twelve-site TFIM chain, the normalized gradient stays below $\sqrt{\chi_F}$ and the odd-parity coupling stays near machine zero. (b) Peak $\sqrt{\chi_F}$ grows smoothly with chain length. (c) Near a QWZ Dirac crossing, the transverse gradient diverges on the even grid at $(\pi,\pi)$ and plateaus otherwise.}
+  \label{fig:epstein}
+\end{figure}
+
+\subsection{Chern numbers and grid inputs}
+
+For the fifty-parameter Chern search, I follow Zhou et al.~\cite{zhou} and use the generalized QWZ family with harmonic cutoff,
+\begin{equation}
+  \begin{aligned}
+    d_x(\mathbf{k}) &= \sum_{n=1}^{H}a_n\sin(nk_x),\qquad
+    d_y(\mathbf{k}) = \sum_{n=1}^{H}b_n\sin(nk_y),\\
+    d_z(\mathbf{k}) &= m+\sum_{n=1}^{H}c_n\bigl[\cos(nk_x)+\cos(nk_y)\bigr]+e\cos k_x\cos k_y.
+  \end{aligned}
+  \label{eq:qwz}
+\end{equation}
+At cutoff sixteen, this model has fifty real couplings, and because the first two components depend on only one momentum coordinate each, Eq.~(E1) of Ref.~\cite{zhou} gives the exact Chern number from north-pole preimages,
+\begin{equation}
+  C = -\sum_{\substack{d_x(k_x)=0,\; d_y(k_y)=0\\ d_z(k_x,k_y)>0}}\operatorname{sgn} d_x'(k_x)\,\operatorname{sgn} d_y'(k_y).
+  \label{eq:e1}
+\end{equation}
+Rewriting each sine sum in Chebyshev polynomials turns the zero conditions into polynomial root problems that I solve numerically with colleague matrices and Newton refinement, avoiding any momentum grid. Checked against the Fukui-Hatsugai-Suzuki (FHS) lattice Chern algorithm (cited in Ref.~\cite{zhou}) on five hundred random Hamiltonians, lattice accuracy approaches exact indexing only on the finest grids and at higher cost (Fig.~\ref{fig:chern50}c).
+
+Because the AE still reads a finite momentum grid, even meshes and raw Bloch vectors introduce two defects. First, on an even periodic grid, the highest sine harmonic vanishes at every grid site, the Nyquist limit noted in Sec.~V of Zhou et al.~\cite{zhou}; both couplings of that harmonic drop out of the AE gradient until an odd grid is used. Second, raw unit Bloch vectors break global orbital-basis invariance, so a spin rotation that leaves the physics unchanged shifts the AE latent representation (Fig.~\ref{fig:chern50}d). Using nearest-neighbor overlaps from Lecture 3, Appendices A--B \cite{abedinpour}, I replace raw vectors with a bounded discrete QGT input,
+\begin{equation}
+  \mathbf{x}_{\mathrm{QGT}}(\mathbf{k}) = \bigl(d_{\mathrm{FS},x}^2,\; d_{\mathrm{FS},y}^2,\; F_{12}/\pi\bigr),\qquad
+  d_{\mathrm{FS},j}^2 = \tfrac{1}{2}\bigl[1-\hat{\mathbf{d}}(\mathbf{k})\cdot\hat{\mathbf{d}}(\mathbf{k}+\hat{\mathbf{e}}_j)\bigr],
+  \label{eq:dqgt}
+\end{equation}
+built from the Fubini-Study distances along each axis and the gauge-invariant lower-band plaquette Berry flux, which reduces the rotational drift to zero.
+
+\section{Fifty-parameter Chern search}
+
+I ran the autonomous search on the fifty-parameter model across five seeds per ensemble under a matched evaluation budget, projecting couplings onto the unit sphere and optimizing with Adam (a coordinate-normalized gradient step), trail repulsion, and periodic AE retraining. Every visited point is labelled post hoc by Eq.~\eqref{eq:e1}, and rare-sector counts are calibrated against a one-million-draw isotropic reference census. Two other odd-grid variants using multi-start sampling and a reconstruction-error objective behave similarly to the main odd-grid baseline.
+
+The extra sectors found on the even momentum grid lie in rare high-Chern phases and disappear on an odd grid (Table~\ref{tab:chern50}, Fig.~\ref{fig:chern50}). On the even grid, the walk finds more distinct and rare sectors than isotropic random sampling, whereas an odd grid falls slightly below random.
+
+Two controlled runs isolate Nyquist aliasing, not TRIM sampling, as the cause of that surge. A slightly larger even grid that keeps the TRIM corner but resolves the highest harmonic matches random sampling, whereas zeroing only the two highest-harmonic couplings on the original even grid matches the odd-grid walk. Because the AE supplies zero gradient along those two aliased couplings, trail repulsion drives Adam to pump them at full step size, amplifying the highest harmonic and pushing the walk into high-Chern phases that a single harmonic can support.
+
+Exact orbital-basis invariance comes at the cost of lower high-Chern reach on a finite grid. Although the discrete QGT removes the rotational latent shift, fast oscillations of the highest harmonics rotate neighboring Bloch vectors sharply, saturating the discrete metric and wrapping plaquette Berry fluxes across branch cuts, which weakens gradients toward large Chern numbers.
+
+\begin{table}[htb]
+  \centering
+  \caption{Fifty-parameter Chern search at $3\times10^5$ evaluations per run ($n=5$ seeds per main ensemble, $n=2$ per control). Here $\mathrm{RMS}_{16}=\sqrt{\langle a_{16}^2+b_{16}^2\rangle}$ is averaged along the walk, and the last two columns compare against a $10^6$-draw isotropic census ($152$ sectors, $C\in[-87,90]$).}
+  \label{tab:chern50}
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{0.92}
+  \footnotesize
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{1.75cm} @{}}
+    \toprule
+    Ensemble & Median [range] (union) & $C$ range & $\mathrm{RMS}_{16}$ & Rare $p<10^{-5}$ & Beyond $10^6$ \\
+    \midrule
+    Isotropic random ($S^{49}$) & $139.0$ $[136,141]$ ($159$) & $[-87,94]$ & -- & $18.2/35$ ($52\%$) & $4.0$ \\
+    Even $32\times32$ ($\hat{\mathbf{d}}$) & $185.0$ $[169,193]$ ($226$) & $[-151,147]$ & $0.282$ & $32.0/35$ ($91\%$) & $34.0$ \\
+    Odd $33\times33$ ($\hat{\mathbf{d}}$) & $132.0$ $[124,139]$ ($155$) & $[-101,93]$ & $0.200$ & $13.6/35$ ($39\%$) & $3.0$ \\
+    Discrete QGT ($33\times33$) & $109.0$ $[105,118]$ ($130$) & $[-68,65]$ & $0.172$ & $4.0/35$ ($11\%$) & $0.0$ \\
+    \midrule
+    Control: even $34\times34$ & $139.0$ $[133,145]$ ($n=2$) & $[-89,96]$ & $0.200$ & -- & -- \\
+    Control: $32\times32$, $a_{16}=b_{16}=0$ & $132.0$ $[131,133]$ ($n=2$) & $[-95,81]$ & $0.000$ & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[scale=1]{figures/fig4_chern50_hpc.pdf}
+  \caption{Results of the fifty-parameter Chern search over five seeds per ensemble. (a) Median distinct Chern sectors with min-max ranges. (b) Rare-sector recovery sorted by isotropic-census probability. (c) FHS agreement with Eq.~\eqref{eq:e1}; the inset compares harmonic amplitude $\mathrm{RMS}_{16}$ across grids, where $32^2_0$ clamps the highest-harmonic couplings to zero. (d) Latent shift under $R_z(\pi)$ for raw Bloch vectors versus the discrete QGT.}
+  \label{fig:chern50}
+\end{figure}
+
+\section{Limitations and symmetry}
+
+Autonomous search proposes candidate Hamiltonians, yet phase counting still requires an exact invariant evaluated outside the learning loop (Eq.~\eqref{eq:e1}). Because integer Chern numbers merge disconnected pockets sharing the same value and trail repulsion only avoids individual visited points, isolated pockets behind barriers can remain unvisited from one start.
+
+Crystal symmetry also restricts where Chern-based discovery applies (Lecture 3, Sec.~7.3 \cite{abedinpour}). Spatial inversion leaves Berry curvature even in momentum while time reversal flips its sign, so preserving both forces Berry curvature and the Chern number to vanish; searches built on Berry flux therefore require broken time-reversal symmetry. Removing the parameter grid still leaves autonomous discovery constrained by parity projection in one dimension, Nyquist sampling on even meshes, and flux wrapping in discrete geometric inputs.
+
+\vspace{0.35em}
+\noindent{\large\bfseries\color{CourseTealDark}References}\\[-0.45em]
+\noindent\textcolor{CourseTeal!35}{\rule{\linewidth}{0.5pt}}\par
+\vspace{0.15em}
+\makeatletter
+\begingroup
+\raggedright
+\setlength{\multicolsep}{1pt}
+\begin{multicols}{2}
+\scriptsize
+\begin{list}{[\arabic{enumi}]}{\usecounter{enumi}%
+  \settowidth{\labelwidth}{[11]}%
+  \setlength{\leftmargin}{\labelwidth}%
+  \addtolength{\leftmargin}{\labelsep}%
+  \setlength{\labelsep}{0.4em}%
+  \setlength{\itemsep}{0.4pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength{\partopsep}{0pt}}
+  \def\bibitem#1{\item\leavevmode\Hy@raisedlink{\hyper@anchorstart{cite.#1\@extra@b@citeb}\hyper@anchorend}\if@filesw\immediate\write\@auxout{\string\bibcite{#1}{\the\value{enumi}}}\fi\ignorespaces}
+  \bibitem{abedinpour} S. Abedinpour, ``Lecture notes for Condensed Matter Physics 2,'' IASBS, Fall 2026 (Sec.~2.2.1, Sec.~3.3 Eq.~(31), Sec.~5.2, Sec.~7.3, Appendices A--B).
+  \bibitem{dawid} A. Dawid et al., ``Modern applications of machine learning in quantum sciences,'' \textit{Cambridge University Press} (2025), arXiv:2204.04198.
+  \bibitem{zhou} S. Zhou, Y. Zhang, S. Wetzel, R. G. Melko, and X.-Z. Luo, ``Autonomous phase discovery,'' arXiv:2609.33802 (2026).
+  \bibitem{carrasquilla} J. Carrasquilla and R. G. Melko, ``Machine learning phases of matter,'' \textit{Nat. Phys.} \textbf{13}, 431--434 (2017).
+  \bibitem{zhang} P. Zhang, H. Shen, and H. Zhai, ``Machine learning topological invariants with neural networks,'' \textit{Phys. Rev. Lett.} \textbf{120}, 066401 (2018).
+  \bibitem{wang} L. Wang, ``Discovering phase transitions with unsupervised learning,'' \textit{Phys. Rev. B} \textbf{94}, 195105 (2016).
+  \bibitem{wetzel} S. J. Wetzel, ``Unsupervised learning of phase transitions: From principal component analysis to variational autoencoders,'' \textit{Phys. Rev. E} \textbf{96}, 022140 (2017).
+  \bibitem{vann} E. P. L. van Nieuwenburg, Y.-H. Liu, and S. D. Huber, ``Learning phase transitions by confusion,'' \textit{Nat. Phys.} \textbf{13}, 435--439 (2017).
+  \bibitem{rodriguez} J. F. Rodriguez-Nieva and M. S. Scheurer, ``Identifying topological order through unsupervised machine learning,'' \textit{Nat. Phys.} \textbf{15}, 790--795 (2019).
+  \bibitem{schaefer} F. Sch\"afer and N. L\"orch, ``Vector field divergence of predictive model output as indication of phase transitions,'' \textit{Phys. Rev. E} \textbf{99}, 062107 (2019).
+  \bibitem{kottmann} K. Kottmann, P. Huembeli, M. Lewenstein, and A. Ac\'in, ``Unsupervised phase discovery with deep anomaly detection,'' \textit{Phys. Rev. Lett.} \textbf{125}, 170603 (2020).
+\end{list}
+\end{multicols}
+\endgroup
+\makeatother
+
+\end{document}
